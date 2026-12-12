@@ -18,7 +18,7 @@ export default function SiteHeader({ cta = true }: { cta?: boolean }) {
         ))}
       </nav>
       {cta && (
-        <Link href="/signin" className="rounded-full bg-forest px-5 py-3 text-sm font-bold text-white hover:bg-forest-dark">
+        <Link href="/sign-in" className="rounded-full bg-forest px-5 py-3 text-sm font-bold text-white hover:bg-forest-dark">
           Connect Wallet
         </Link>
       )}

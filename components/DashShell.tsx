@@ -25,7 +25,7 @@ export default function DashShell({
         </div>
       </header>
       <div className="md:grid md:grid-cols-[14rem_1fr]">
-        <nav aria-label="Section" className="flex gap-2 overflow-x-auto border-b border-ink/10 bg-card p-3 md:block md:space-y-1 md:border-b-0 md:border-r md:p-4">
+        <nav aria-label="Section" className="flex gap-2 overflow-x-auto border-b border-ink/10 bg-card p-3 lg:block lg:space-y-1 lg:border-b-0 lg:border-r lg:p-5">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} aria-current={n.href === active ? "page" : undefined}
               className={`block whitespace-nowrap rounded-xl px-4 py-3 text-sm font-semibold ${n.href === active ? "bg-forest text-white" : "text-ink/75 hover:bg-mint"}`}>
@@ -33,7 +33,7 @@ export default function DashShell({
             </Link>
           ))}
         </nav>
-        <main className="min-w-0 p-5 md:p-8">{children}</main>
+        <main className="min-w-0 p-4 sm:p-6 xl:p-8">{children}</main>
       </div>
     </div>
   );

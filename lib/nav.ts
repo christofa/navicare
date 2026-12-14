@@ -8,10 +8,10 @@ export const patientNav: NavItem[] = [
   { href: "/sell", label: "Sell a report" },
 ];
 export const doctorNav: NavItem[] = [
-  { href: "/diagnostician/earnings", label: "Earnings" },
+  { href: "/earnings", label: "Earnings" },
   { href: "/verify", label: "Verification" },
 ];
-export const adminNav: NavItem[] = [{ href: "/admin/approvals", label: "Verifications" }];
+export const adminNav: NavItem[] = [{ href: "/approvals", label: "Verifications" }];
 export const researcherNav: NavItem[] = [
   { href: "/marketplace", label: "Marketplace" },
   { href: "/verify", label: "Verification" },

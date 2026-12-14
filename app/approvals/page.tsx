@@ -5,7 +5,7 @@ import { applicants } from "@/lib/dashData";
 export default function Approvals() {
   const sel = applicants[0];
   return (
-    <DashShell nav={adminNav} active="/admin/approvals" user={{ name: "Admin", role: "NaviCare team" }}>
+    <DashShell nav={adminNav} active="/approvals" user={{ name: "Admin", role: "NaviCare team" }}>
       <h1 className="font-display text-4xl font-medium text-forest md:text-5xl">Verifications</h1>
       <p className="text-ink/70">Review applications, issue Spore DOB badges, and revoke them if needed.</p>
 

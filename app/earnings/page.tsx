@@ -8,7 +8,7 @@ export default function Earnings() {
   const pendingCount = earningsRows.filter((r) => r.status === "Pending").length;
   const max = Math.max(...weekCounts.map(([, n]) => n), 1);
   return (
-    <DashShell nav={doctorNav} active="/diagnostician/earnings" user={{ name: "Dr. Amina Yusuf", role: "Diagnostician" }}>
+    <DashShell nav={doctorNav} active="/earnings" user={{ name: "Dr. Amina Yusuf", role: "Diagnostician" }}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-medium text-forest md:text-5xl">Your earnings</h1>

@@ -6,7 +6,7 @@ export default function SignIn() {
     <div className="min-h-[calc(100dvh-2rem)] bg-forest/90">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5 text-white">
         <span className="rounded-lg bg-paper px-3 py-1.5"><Logo /></span>
-        <nav className="flex gap-5 text-sm font-semibold"><Link href="#">Help</Link><Link href="#">Docs</Link></nav>
+        <nav className="flex gap-5 text-sm font-semibold"><Link href="/#how">How it works</Link><Link href="/#pricing">Pricing</Link></nav>
       </header>
       <main className="mx-auto max-w-xl px-5 pb-12">
         <div className="rounded-3xl bg-paper p-6 text-center shadow-2xl md:p-10">

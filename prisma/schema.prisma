@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String   @id @default(cuid())
+  walletAddress String   @unique
+  displayName   String   @default("NaviCare member")
+  role          String   @default("patient")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  reports       Report[]
+}
+
+model Doctor {
+  id            String  @id
+  name          String
+  initials      String
+  specialty     String
+  slot          String
+  availableToday Boolean @default(false)
+  sessions      Int     @default(0)
+  verified      Boolean @default(true)
+}
+
+model Report {
+  id               String   @id @default(cuid())
+  ownerId          String
+  title            String
+  category         String
+  encryptedDetails String?
+  createdAt        DateTime @default(now())
+  owner            User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+}

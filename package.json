@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:generate": "bunx prisma7 generate",
+    "db:setup": "bunx prisma7 db push && bunx prisma7 db seed"
   },
   "dependencies": {
     "@ckb-ccc/connector-react": "^2.3.2",

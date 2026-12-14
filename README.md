@@ -34,3 +34,27 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Prisma and Turso setup
+
+Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` for your Turso database. Keep the token private. Prisma generates a local SQL migration because Turso does not support Prisma's direct `db push`/migration connection.
+
+Generate the Prisma client and the initial schema SQL:
+
+```powershell
+bun run db:setup
+```
+
+Apply `prisma/migrations/0001_init/migration.sql` to your Turso database with the Turso CLI, replacing `<database-name>` with your Turso database name:
+
+```powershell
+Get-Content -Raw prisma/migrations/0001_init/migration.sql | turso db shell <database-name>
+```
+
+Then add the sample doctors to Turso:
+
+```powershell
+bun run db:seed
+```
+
+To regenerate only the typed Prisma client after changing `prisma/schema.prisma`, run `bun run db:generate`.

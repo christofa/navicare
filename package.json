@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "bunx prisma7 generate",
-    "db:setup": "bunx prisma7 db push && bunx prisma7 db seed"
+    "db:setup": "bunx prisma7 generate && bunx prisma7 migrate diff --from-empty --to-schema=prisma/schema.prisma --script --output=prisma/migrations/0001_init/migration.sql",
+    "db:seed": "bun run prisma/seed.ts"
   },
   "dependencies": {
     "@ckb-ccc/connector-react": "^2.3.2",

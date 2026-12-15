@@ -1,4 +1,5 @@
-// Everything about "who is logged in". Pages call requireUser(); it sends strangers to /signin.
+import "server-only";
+// Everything about "who is logged in". Pages call requireUser(); it sends strangers to /sign-in.
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -34,7 +35,7 @@ export async function getUser() {
 // Use at the top of any protected page or layout.
 export async function requireUser() {
   const user = await getUser();
-  if (!user) redirect("/signin");
+  if (!user) redirect("/sign-in");
   return user;
 }
 

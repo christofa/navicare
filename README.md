@@ -37,19 +37,22 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Prisma and Turso setup
 
-Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` for your Turso database. Keep the token private. Prisma generates a local SQL migration because Turso does not support Prisma's direct `db push`/migration connection.
+Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` for your Turso database. Keep the token private. The app uses Prisma's libSQL adapter at runtime. Turso's schema is changed by applying the checked-in SQL migrations, because Prisma's direct `db push`/migration connection is not supported.
 
-Generate the Prisma client and the initial schema SQL:
+Generate the Prisma client:
 
 ```powershell
 bun run db:setup
 ```
 
-Apply `prisma/migrations/0001_init/migration.sql` to your Turso database with the Turso CLI, replacing `<database-name>` with your Turso database name:
+For a new Turso database, apply both migrations in order with the Turso CLI, replacing `your-database-name` with your Turso database name:
 
-```powershell
-Get-Content -Raw prisma/migrations/0001_init/migration.sql | turso db shell <database-name>
+```sh
+turso db shell your-database-name < prisma/migrations/0001_init/migration.sql
+turso db shell your-database-name < prisma/migrations/0002_auth/migration.sql
 ```
+
+If you already applied `0001_init`, apply only `0002_auth`.
 
 Then add the sample doctors to Turso:
 

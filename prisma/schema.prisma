@@ -8,24 +8,26 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  walletAddress String   @unique
-  displayName   String   @default("NaviCare member")
-  role          String   @default("patient")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id            String    @id @default(cuid())
+  walletAddress String    @unique
+  displayName   String    @default("NaviCare member")
+  role          String    @default("patient")
+  identity      String?   // NEW: the key that first proved it owns this wallet address
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
   reports       Report[]
+  sessions      Session[] // NEW
 }
 
 model Doctor {
-  id            String  @id
-  name          String
-  initials      String
-  specialty     String
-  slot          String
+  id             String  @id
+  name           String
+  initials       String
+  specialty      String
+  slot           String
   availableToday Boolean @default(false)
-  sessions      Int     @default(0)
-  verified      Boolean @default(true)
+  sessions       Int     @default(0)
+  verified       Boolean @default(true)
 }
 
 model Report {
@@ -38,4 +40,20 @@ model Report {
   owner            User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   @@index([ownerId, createdAt])
+}
+
+// NEW: "logged in" = a row here plus a matching cookie in the browser.
+model Session {
+  token     String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// NEW: a one-time random message the wallet must sign to prove ownership.
+model AuthNonce {
+  walletAddress String   @id
+  nonce         String
+  expiresAt     DateTime
 }

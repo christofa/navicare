@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Figtree } from "next/font/google";
+import Providers from "@/components/Providers";
 import "./globals.css";
+
 
 const display = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap" });
 const body = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
@@ -18,7 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="bg-danfo/30 px-4 py-1.5 text-center text-xs font-medium">
           Test mode: no real money, no real medical advice
         </div>
-        {children}
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );

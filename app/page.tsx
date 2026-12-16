@@ -1,6 +1,6 @@
-import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SporeBadge from "@/components/SporeBadge";
+import WalletRouteButton from "@/components/WalletRouteButton";
 
 const features = [
   { title: "Fiber payments", body: "Pay ₦3,000 for a 20-minute session. Low-fee payments, always shown in naira." },
@@ -22,12 +22,12 @@ export default function Home() {
               Talk to a verified doctor in minutes. Get guided to the right hospital. Own your health records.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/doctors" className="rounded-full bg-forest px-7 py-4 text-center font-bold text-white hover:bg-forest-dark">
+              <WalletRouteButton className="rounded-full bg-forest px-7 py-4 text-center font-bold text-white hover:bg-forest-dark">
                 Talk to a diagnostician
-              </Link>
-              <Link href="/role" className="rounded-full px-7 py-4 text-center font-bold text-forest ring-2 ring-forest">
+              </WalletRouteButton>
+              <WalletRouteButton className="rounded-full px-7 py-4 text-center font-bold text-forest ring-2 ring-forest">
                 Join as a doctor
-              </Link>
+              </WalletRouteButton>
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink/65">
               <li>Admin-verified doctors</li>

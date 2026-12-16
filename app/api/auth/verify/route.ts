@@ -8,7 +8,11 @@ import { loginMessage, isValidSignature } from "@/lib/wallet-auth";
 const Body = z.object({
   address: z.string().min(10),
   message: z.string(),
-  signature: z.object({ signature: z.string(), identity: z.string(), signType: z.string() }),
+  signature: z.object({
+    signature: z.string(),
+    identity: z.string(),
+    signType: z.enum(["JoyId", "CkbSecp256k1", "EvmPersonal"]),
+  }),
 });
 
 export async function POST(req: Request) {

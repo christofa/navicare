@@ -1,5 +1,5 @@
 "use client";
-// Wraps the whole app so every page can use the wallet. Testnet only, JoyID only.
+// Wraps the app so CKB and EVM wallets can sign in to the CKB testnet app.
 import { ccc } from "@ckb-ccc/connector-react";
 
 const testnet = new ccc.ClientPublicTestnet();
@@ -10,9 +10,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       name="NaviCare"
       defaultClient={testnet}
       clientOptions={[{ name: "CKB Testnet", client: testnet }]}
-      // Show only the JoyID wallet (fingerprint / Face ID), not the long list of other wallets.
-      signerFilter={async (info, wallet) =>
-        wallet.name.toLowerCase().includes("joyid") && info.signer.type === ccc.SignerType.CKB
+      // JoyID and MetaMask are both supported. Other ecosystems are not used for CKB sign-in.
+      signerFilter={async (info) =>
+        info.signer.type === ccc.SignerType.CKB || info.signer.type === ccc.SignerType.EVM
       }
     >
       {children}

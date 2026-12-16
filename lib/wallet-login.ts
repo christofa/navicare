@@ -1,0 +1,60 @@
+import type { ccc } from "@ckb-ccc/core";
+
+type AuthResponse = {
+  message?: unknown;
+  error?: unknown;
+  ok?: unknown;
+};
+
+type SessionResponse = {
+  authenticated?: unknown;
+  walletAddress?: unknown;
+};
+
+async function postAuthRequest(path: string, body: unknown): Promise<AuthResponse> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const result = (await response.json().catch(() => null)) as AuthResponse | null;
+  if (!response.ok) {
+    throw new Error(typeof result?.error === "string" ? result.error : "Wallet sign-in failed.");
+  }
+  if (!result) throw new Error("The sign-in server returned an invalid response.");
+
+  return result;
+}
+
+export async function authenticateWallet(address: string, signer: ccc.Signer) {
+  const nonceResult = await postAuthRequest("/api/auth/nonce", { address });
+  if (typeof nonceResult.message !== "string") {
+    throw new Error("Could not start wallet sign-in. Please try again.");
+  }
+
+  const message = nonceResult.message;
+  const signature = await signer.signMessage(message);
+  const verifyResult = await postAuthRequest("/api/auth/verify", {
+    address,
+    message,
+    signature,
+  });
+
+  if (verifyResult.ok !== true) {
+    throw new Error(typeof verifyResult.error === "string" ? verifyResult.error : "Wallet verification failed.");
+  }
+}
+
+export async function ensureWalletAuthenticated(address: string, signer: ccc.Signer) {
+  const response = await fetch("/api/auth/session", { cache: "no-store" });
+  const session = (await response.json().catch(() => null)) as SessionResponse | null;
+
+  if (!response.ok || !session) {
+    throw new Error("Could not check your sign-in session. Please try again.");
+  }
+
+  if (session.authenticated === true && session.walletAddress === address) return;
+
+  await authenticateWallet(address, signer);
+}

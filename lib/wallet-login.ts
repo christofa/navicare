@@ -19,6 +19,7 @@ async function postAuthRequest(path: string, body: unknown): Promise<AuthRespons
   });
 
   const result = (await response.json().catch(() => null)) as AuthResponse | null;
+  console.info("[login]", path, "->", response.status, result); // LOG
   if (!response.ok) {
     throw new Error(typeof result?.error === "string" ? result.error : "Wallet sign-in failed.");
   }
@@ -34,7 +35,9 @@ export async function authenticateWallet(address: string, signer: ccc.Signer) {
   }
 
   const message = nonceResult.message;
+  console.info("[login] asking the wallet to sign..."); // LOG
   const signature = await signer.signMessage(message);
+  console.info("[login] wallet signed it:", signature.signType); // LOG
   const verifyResult = await postAuthRequest("/api/auth/verify", {
     address,
     message,
@@ -47,6 +50,7 @@ export async function authenticateWallet(address: string, signer: ccc.Signer) {
 }
 
 export async function ensureWalletAuthenticated(address: string, signer: ccc.Signer) {
+  console.info("[login] wallet connected:", address); // LOG
   const response = await fetch("/api/auth/session", { cache: "no-store" });
   const session = (await response.json().catch(() => null)) as SessionResponse | null;
 

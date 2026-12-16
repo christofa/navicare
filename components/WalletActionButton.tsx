@@ -12,6 +12,11 @@ type Props = {
   forceWalletPicker?: boolean;
 };
 
+// The wallet list can close a moment BEFORE the wallet (for example MetaMask) has finished connecting.
+// So when the list closes and no wallet is there yet, we wait this long before deciding
+// that the person cancelled.
+const CANCEL_GRACE_MS = 20_000;
+
 function errorMessage(error: unknown) {
   return error instanceof Error && error.message
     ? error.message
@@ -40,6 +45,7 @@ export default function WalletActionButton({
       const walletAddress = await walletSigner.getRecommendedAddress();
       await ensureWalletAuthenticated(walletAddress, walletSigner);
       router.replace(href);
+      router.refresh(); // so the pages behind the lock see the new login cookie
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
@@ -50,6 +56,7 @@ export default function WalletActionButton({
     }
   }, [href, router]);
 
+  // When a wallet becomes ready, continue with the sign-in.
   useEffect(() => {
     if (!pending) return;
 
@@ -65,17 +72,21 @@ export default function WalletActionButton({
     }
   }, [finishSignIn, pending, signer]);
 
+  // If the wallet list closed and NO wallet shows up, the person probably cancelled.
+  // We wait a while first, because the wallet may still be connecting.
   useEffect(() => {
     if (isOpen) {
       pickerWasOpen.current = true;
       return;
     }
+    if (!pending || !pickerWasOpen.current || signer || loginStarted.current) return;
 
-    if (pending && pickerWasOpen.current && !signer && !loginStarted.current) {
+    const timer = setTimeout(() => {
       pickerWasOpen.current = false;
       needsFreshConnection.current = false;
       setPending(false);
-    }
+    }, CANCEL_GRACE_MS);
+    return () => clearTimeout(timer); // a wallet arrived in time: do not cancel
   }, [isOpen, pending, signer]);
 
   function handleClick() {
@@ -108,7 +119,7 @@ export default function WalletActionButton({
       ? "Choose a wallet in the dialog..."
       : signer
         ? "Approve the sign-in request in your wallet..."
-        : "Opening wallet selection..."
+        : "Waiting for your wallet. Check for a pop-up from it..."
     : null;
 
   return (

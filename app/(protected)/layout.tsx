@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
-import { requireUser } from "@/lib/auth";
+import { getUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
   return (
@@ -10,6 +11,19 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
 }
 
 async function AuthenticatedContent({ children }: { children: ReactNode }) {
-  await requireUser();
+  let user;
+  try {
+    user = await getUser();
+  } catch (error) {
+    console.error("Could not check the protected page session:", error);
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <p role="alert" className="rounded-2xl bg-alert/10 p-6 text-alert">
+          NaviCare cannot reach its database right now, so it cannot verify your session. Please check your Turso connection and try again.
+        </p>
+      </main>
+    );
+  }
+  if (!user) redirect("/sign-in");
   return children;
 }

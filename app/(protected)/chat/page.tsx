@@ -2,16 +2,39 @@ import { Suspense } from "react";
 import Link from "next/link";
 import DashShell from "@/components/DashShell";
 import ConsultationChat from "@/components/ConsultationChat";
-import { requireUser } from "@/lib/auth";
+import { getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { doctorNav, patientNav } from "@/lib/nav";
+import { redirect } from "next/navigation";
 
 // /chat?doctor=d1  -> start a new session with that doctor
 // /chat?c=abc123   -> open an existing session (patients and doctors both use this)
 async function ChatContent({ searchParams }: { searchParams: Promise<{ c?: string; doctor?: string }> }) {
-  const user = await requireUser();
+  let user;
+  try {
+    user = await getUser();
+  } catch (error) {
+    console.error("Could not load the chat user's session:", error);
+    return (
+      <p role="alert" className="rounded-2xl bg-alert/10 p-6 text-alert">
+        Chat is temporarily unavailable because the database could not be reached. Please try again in a moment.
+      </p>
+    );
+  }
+  if (!user) redirect("/sign-in");
+
   const { c, doctor } = await searchParams;
-  const asDoctor = await prisma.doctor.findFirst({ where: { walletAddress: user.walletAddress } });
+  let asDoctor;
+  try {
+    asDoctor = await prisma.doctor.findFirst({ where: { walletAddress: user.walletAddress } });
+  } catch (error) {
+    console.error("Could not look up the chat user's doctor profile:", error);
+    return (
+      <p role="alert" className="rounded-2xl bg-alert/10 p-6 text-alert">
+        Chat is temporarily unavailable because the database could not be reached. Please try again in a moment.
+      </p>
+    );
+  }
 
   return (
     <DashShell

@@ -11,13 +11,23 @@ async function DoctorResults({ searchParams }: { searchParams: Promise<{ q?: str
   const term = q.trim();
 
   // Only verified doctors. "contains" matches part of the name or specialty.
-  const doctors = await prisma.doctor.findMany({
-    where: {
-      verified: true,
-      ...(term ? { OR: [{ name: { contains: term } }, { specialty: { contains: term } }] } : {}),
-    },
-    orderBy: [{ availableToday: "desc" }, { name: "asc" }],
-  });
+  let doctors;
+  try {
+    doctors = await prisma.doctor.findMany({
+      where: {
+        verified: true,
+        ...(term ? { OR: [{ name: { contains: term } }, { specialty: { contains: term } }] } : {}),
+      },
+      orderBy: [{ availableToday: "desc" }, { name: "asc" }],
+    });
+  } catch (error) {
+    console.error("Could not load doctors:", error);
+    return (
+      <p role="alert" className="mt-6 rounded-2xl bg-alert/10 p-6 text-alert">
+        Doctors are temporarily unavailable because the database could not be reached. Please try again in a moment.
+      </p>
+    );
+  }
 
   return (
     <>

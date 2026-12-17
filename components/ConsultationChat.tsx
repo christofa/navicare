@@ -26,9 +26,15 @@ const jsonPost = (body: unknown): RequestInit => ({
 
 // Asks the server for the latest state of the session.
 async function fetchSnapshot(id: string): Promise<Snapshot | { error: string }> {
-  const res = await fetch(`/api/consultations/${id}`, { cache: "no-store" });
-  const json = await res.json();
-  return res.ok ? { ...json, receivedAt: Date.now() } : { error: json.error ?? "Could not load the session." };
+  try {
+    const res = await fetch(`/api/consultations/${id}`, { cache: "no-store" });
+    const json = await res.json().catch(() => null);
+    return res.ok && json
+      ? { ...json, receivedAt: Date.now() }
+      : { error: json?.error ?? "Could not load the session. Please try again." };
+  } catch {
+    return { error: "Could not reach the chat server. Check your connection and try again." };
+  }
 }
 
 export default function ConsultationChat({ consultationId, doctorId }: { consultationId?: string; doctorId?: string }) {
@@ -53,8 +59,11 @@ export default function ConsultationChat({ consultationId, doctorId }: { consult
     if (id || !doctorId || started.current) return;
     started.current = true;
     fetch("/api/consultations", jsonPost({ doctorId }))
-      .then(async (r) => ({ ok: r.ok, body: await r.json() }))
-      .then(({ ok, body }) => (ok ? setId(body.id) : setError(body.error ?? "Could not start the session.")));
+      .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => null) }))
+      .then(({ ok, body }) => (ok && body?.id
+        ? setId(body.id)
+        : setError(body?.error ?? "Could not start the session. Please try again.")))
+      .catch(() => setError("Could not reach the chat server. Check your connection and try again."));
   }, [id, doctorId]);
 
   // 2. Check for new messages every 3 seconds.
@@ -83,17 +92,33 @@ export default function ConsultationChat({ consultationId, doctorId }: { consult
     e.preventDefault();
     const text = draft.trim();
     if (!text || !id) return;
-    setDraft("");
-    const res = await fetch(`/api/consultations/${id}/messages`, jsonPost({ body: text }));
-    if (!res.ok) setError((await res.json()).error ?? "Message not sent.");
-    apply(await fetchSnapshot(id));
+    try {
+      const res = await fetch(`/api/consultations/${id}/messages`, jsonPost({ body: text }));
+      const result = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(result?.error ?? "Message not sent. Please try again.");
+        return;
+      }
+      setDraft("");
+      apply(await fetchSnapshot(id));
+    } catch {
+      setError("Could not reach the chat server. Your message was not sent.");
+    }
   }
 
   async function endSession(cost: string) {
     if (!id || !window.confirm(`End this session now? ${cost}`)) return;
-    const res = await fetch(`/api/consultations/${id}/end`, jsonPost({}));
-    if (!res.ok) setError((await res.json()).error ?? "Could not end the session.");
-    apply(await fetchSnapshot(id));
+    try {
+      const res = await fetch(`/api/consultations/${id}/end`, jsonPost({}));
+      const result = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(result?.error ?? "Could not end the session. Please try again.");
+        return;
+      }
+      apply(await fetchSnapshot(id));
+    } catch {
+      setError("Could not reach the chat server. The session was not ended.");
+    }
   }
 
   if (error && !snap) return <p role="alert" className="rounded-xl bg-alert/10 p-4 font-semibold text-alert">{error}</p>;

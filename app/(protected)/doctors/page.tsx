@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SporeBadge from "@/components/SporeBadge";
@@ -5,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 
 // This page runs on the server. The search box is a plain HTML form that reloads the page
 // with ?q=cardio in the address, so it needs no extra JavaScript and is fast on slow phones.
-export default async function Doctors({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+async function DoctorResults({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
   const term = q.trim();
 
@@ -20,11 +21,6 @@ export default async function Doctors({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <SiteHeader cta={false} />
-      <main className="mx-auto max-w-6xl px-5 pb-12">
-        <h1 className="font-display text-5xl font-medium text-forest md:text-6xl">Choose a doctor</h1>
-        <p className="mt-2 max-w-xl text-ink/70">Talk to a verified diagnostician. They will tell you which specialist you need.</p>
-
         <form action="/doctors" className="mt-6 flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-ink/10">
           <input
             name="q" defaultValue={q} aria-label="Search doctors"
@@ -60,6 +56,20 @@ export default async function Doctors({ searchParams }: { searchParams: Promise<
             {term ? <>No doctors match &ldquo;{term}&rdquo;. Try a different word.</> : "No doctors yet."}
           </p>
         )}
+    </>
+  );
+}
+
+export default function Doctors({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  return (
+    <>
+      <SiteHeader cta={false} />
+      <main className="mx-auto max-w-6xl px-5 pb-12">
+        <h1 className="font-display text-5xl font-medium text-forest md:text-6xl">Choose a doctor</h1>
+        <p className="mt-2 max-w-xl text-ink/70">Talk to a verified diagnostician. They will tell you which specialist you need.</p>
+        <Suspense fallback={<p className="mt-6 rounded-2xl bg-card p-6 text-ink/70">Loading doctors…</p>}>
+          <DoctorResults searchParams={searchParams} />
+        </Suspense>
       </main>
     </>
   );

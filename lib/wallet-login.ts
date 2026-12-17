@@ -9,6 +9,7 @@ type AuthResponse = {
 type SessionResponse = {
   authenticated?: unknown;
   walletAddress?: unknown;
+  error?: unknown;
 };
 
 async function postAuthRequest(path: string, body: unknown): Promise<AuthResponse> {
@@ -55,7 +56,11 @@ export async function ensureWalletAuthenticated(address: string, signer: ccc.Sig
   const session = (await response.json().catch(() => null)) as SessionResponse | null;
 
   if (!response.ok || !session) {
-    throw new Error("Could not check your sign-in session. Please try again.");
+    throw new Error(
+      typeof session?.error === "string"
+        ? session.error
+        : "Could not check your sign-in session. Please try again.",
+    );
   }
 
   if (session.authenticated === true && session.walletAddress === address) return;

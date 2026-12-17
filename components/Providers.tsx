@@ -10,10 +10,16 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       name="NaviCare"
       defaultClient={testnet}
       clientOptions={[{ name: "CKB Testnet", client: testnet }]}
-      // JoyID and MetaMask are both supported. Other ecosystems are not used for CKB sign-in.
-      signerFilter={async (info) =>
-        info.signer.type === ccc.SignerType.CKB || info.signer.type === ccc.SignerType.EVM
-      }
+      // JoyID and EVM wallets such as MetaMask are supported. Ignore incomplete
+      // wallet entries and signers targeting a different network.
+      signerFilter={async (info) => {
+        const signer = info?.signer;
+        if (!signer || signer.client?.addressPrefix !== testnet.addressPrefix) {
+          return false;
+        }
+
+        return signer.type === ccc.SignerType.CKB || signer.type === ccc.SignerType.EVM;
+      }}
     >
       {children}
     </ccc.Provider>

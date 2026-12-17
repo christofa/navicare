@@ -8,26 +8,29 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  walletAddress String    @unique
-  displayName   String    @default("NaviCare member")
-  role          String    @default("patient")
-  identity      String?   // NEW: the key that first proved it owns this wallet address
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id            String         @id @default(cuid())
+  walletAddress String         @unique
+  displayName   String         @default("NaviCare member")
+  role          String         @default("patient")
+  identity      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   reports       Report[]
-  sessions      Session[] // NEW
+  sessions      Session[]
+  consultations Consultation[] // NEW
 }
 
 model Doctor {
-  id             String  @id
+  id             String         @id
   name           String
   initials       String
   specialty      String
   slot           String
-  availableToday Boolean @default(false)
-  sessions       Int     @default(0)
-  verified       Boolean @default(true)
+  availableToday Boolean        @default(false)
+  sessions       Int            @default(0)
+  verified       Boolean        @default(true)
+  walletAddress  String?        @unique // NEW: the wallet this doctor signs in with
+  consultations  Consultation[] // NEW
 }
 
 model Report {
@@ -35,6 +38,11 @@ model Report {
   ownerId          String
   title            String
   category         String
+  description      String   @default("")
+  sha256           String   @default("")
+  ciphertext       Bytes?
+  priceKobo        Int?
+  status           String   @default("private")
   encryptedDetails String?
   createdAt        DateTime @default(now())
   owner            User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -42,7 +50,6 @@ model Report {
   @@index([ownerId, createdAt])
 }
 
-// NEW: "logged in" = a row here plus a matching cookie in the browser.
 model Session {
   token     String   @id
   userId    String
@@ -51,9 +58,46 @@ model Session {
   createdAt DateTime @default(now())
 }
 
-// NEW: a one-time random message the wallet must sign to prove ownership.
 model AuthNonce {
   walletAddress String   @id
   nonce         String
   expiresAt     DateTime
+}
+
+// NEW: one paid 20-minute chat between a patient and a doctor.
+model Consultation {
+  id                String        @id @default(cuid())
+  patientId         String
+  patient           User          @relation(fields: [patientId], references: [id])
+  doctorId          String
+  doctor            Doctor        @relation(fields: [doctorId], references: [id])
+  status            String        @default("active") // active, ending, ended
+  feeKobo           Int           @default(300000)
+  startedAt         DateTime      @default(now())
+  firstReplyAt      DateTime?
+  endedAt           DateTime?
+  endedBy           String?
+  chargedKobo       Int?
+  refundedKobo      Int?
+  doctorShareKobo   Int?
+  platformShareKobo Int?
+  settleReason      String?
+  paymentRef        String?
+  doctorPaid        Boolean       @default(false)
+  messages          ChatMessage[]
+
+  @@index([patientId])
+  @@index([doctorId])
+}
+
+// NEW: one message inside a consultation.
+model ChatMessage {
+  id             String       @id @default(cuid())
+  consultationId String
+  consultation   Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  sender         String // patient or doctor
+  body           String
+  createdAt      DateTime     @default(now())
+
+  @@index([consultationId, createdAt])
 }

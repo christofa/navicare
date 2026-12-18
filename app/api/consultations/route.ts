@@ -28,10 +28,24 @@ export async function POST(req: Request) {
     await endConsultation(open, "timeout");
   }
 
-  // Reserve the fee, then open the session.
-  const { ref } = await payments.hold({ userId: user.id, amountKobo: FEE_KOBO });
+  // The live provider returns only after the Fiber testnet payment succeeds.
+  let payment: Awaited<ReturnType<typeof payments.hold>>;
+  try {
+    payment = await payments.hold({ userId: user.id, amountKobo: FEE_KOBO });
+  } catch (error) {
+    console.error("Consultation payment failed:", error);
+    return Response.json({ error: "Fiber payment did not complete. Check the testnet nodes and try again." }, { status: 502 });
+  }
+
   const consultation = await prisma.consultation.create({
-    data: { patientId: user.id, doctorId: doctor.id, feeKobo: FEE_KOBO, paymentRef: ref },
+    data: {
+      patientId: user.id,
+      doctorId: doctor.id,
+      feeKobo: FEE_KOBO,
+      paymentRef: payment.ref,
+      paymentMode: payment.mode,
+      fiberAmountShannons: payment.amountShannons,
+    },
   });
   return Response.json({ id: consultation.id });
 }

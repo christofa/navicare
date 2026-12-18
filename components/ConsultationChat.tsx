@@ -9,6 +9,9 @@ type Snapshot = {
   id: string;
   role: "patient" | "doctor";
   status: string;
+  paymentMode: "mock" | "live";
+  paymentRef: string | null;
+  refundPaymentRef: string | null;
   doctor: { name: string; specialty: string };
   secondsLeft: number;
   result: { charged: number; refunded: number; doctorShare: number; reason: string } | null;
@@ -122,7 +125,7 @@ export default function ConsultationChat({ consultationId, doctorId }: { consult
   }
 
   if (error && !snap) return <p role="alert" className="rounded-xl bg-alert/10 p-4 font-semibold text-alert">{error}</p>;
-  if (!snap) return <p className="rounded-xl bg-card p-6 text-ink/70 ring-1 ring-ink/10">{id ? "Loading your session…" : "Starting your session…"}</p>;
+  if (!snap) return <p className="rounded-xl bg-card p-6 text-ink/70 ring-1 ring-ink/10">{id ? "Loading your session…" : "Confirming payment and starting your session…"}</p>;
 
   const isPatient = snap.role === "patient";
   const active = snap.status === "active";
@@ -149,6 +152,11 @@ export default function ConsultationChat({ consultationId, doctorId }: { consult
         </div>
         {active && <span className="rounded-full bg-ink px-3 py-1 font-display font-semibold">{mmss(left)} left</span>}
       </header>
+      <p className="bg-paper px-4 py-2 text-xs text-ink/65">
+        {snap.paymentMode === "live"
+          ? `Fiber testnet demo payment confirmed (local patient node)${snap.paymentRef ? ` · ${snap.paymentRef.slice(0, 14)}…` : ""}`
+          : "Simulated Fiber payment"}
+      </p>
 
       <ol className="min-h-64 max-h-[50vh] space-y-3 overflow-y-auto bg-card p-4 ring-1 ring-ink/10">
         {snap.messages.length === 0 && (
@@ -191,6 +199,7 @@ export default function ConsultationChat({ consultationId, doctorId }: { consult
               <dt className="text-ink/65">Refunded</dt><dd className="font-bold">{naira(snap.result.refunded)}</dd>
               {!isPatient && (<><dt className="text-ink/65">You earned</dt><dd className="font-bold">{naira(snap.result.doctorShare)}</dd></>)}
               <dt className="text-ink/65">Why</dt><dd>{snap.result.reason}</dd>
+              {snap.refundPaymentRef && <><dt className="text-ink/65">Fiber refund hash</dt><dd className="break-all font-mono text-xs">{snap.refundPaymentRef}</dd></>}
             </dl>
           )}
           <Link href={isPatient ? "/referral" : "/diagnostician"} className="mt-4 inline-block rounded-xl bg-forest px-5 py-3 font-bold text-white">

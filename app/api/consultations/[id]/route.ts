@@ -31,6 +31,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     id: c.id,
     role,
     status: c.status,
+    paymentMode: c.paymentMode,
+    paymentRef: c.paymentRef,
+    refundPaymentRef: c.refundPaymentRef,
     doctor: { name: doctor.name, specialty: doctor.specialty },
     secondsLeft: c.status === "active" ? Math.max(0, SESSION_SECONDS - elapsed) : 0,
     result: c.status === "ended"

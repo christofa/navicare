@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "bunx prisma7 generate",
-    "db:setup": "bunx prisma7 generate",
+    "db:sync-turso-schema": "bun run scripts/sync-fiber-schema.ts",
+    "db:setup": "bun run db:sync-turso-schema && bun run db:generate",
     "db:seed": "bun run prisma/seed.ts"
   },
   "dependencies": {

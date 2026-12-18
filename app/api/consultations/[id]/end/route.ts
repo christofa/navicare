@@ -10,7 +10,13 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const found = await loadForParticipant(id, user);
   if (!found) return Response.json({ error: "Not found." }, { status: 404 });
 
-  const result = await endConsultation(found.consultation, found.role === "patient" ? "patient" : "diagnostician");
+  let result: Awaited<ReturnType<typeof endConsultation>>;
+  try {
+    result = await endConsultation(found.consultation, found.role === "patient" ? "patient" : "diagnostician");
+  } catch (error) {
+    console.error("Consultation settlement failed:", error);
+    return Response.json({ error: "Fiber settlement did not complete. The session remains open; please retry." }, { status: 502 });
+  }
   if (!result) return Response.json({ error: "This session has already ended." }, { status: 409 });
   return Response.json({ ok: true, ...result });
 }

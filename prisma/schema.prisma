@@ -18,6 +18,7 @@ model User {
   reports       Report[]
   sessions      Session[]
   consultations Consultation[] // NEW
+  marketplacePurchases MarketplacePurchase[]
 }
 
 model Doctor {
@@ -83,11 +84,31 @@ model Consultation {
   platformShareKobo Int?
   settleReason      String?
   paymentRef        String?
+  refundPaymentRef  String?
+  paymentMode       String          @default("mock")
+  fiberAmountShannons String?
   doctorPaid        Boolean       @default(false)
   messages          ChatMessage[]
 
   @@index([patientId])
   @@index([doctorId])
+}
+
+model MarketplacePurchase {
+  id                  String   @id @default(cuid())
+  buyerId             String
+  buyer               User     @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  listingId           String
+  listingTitle        String
+  amountKobo          Int
+  fiberAmountShannons String?
+  paymentRef          String?
+  paymentMode         String   @default("mock")
+  status              String   @default("pending")
+  createdAt           DateTime @default(now())
+
+  @@index([buyerId, createdAt])
+  @@index([listingId, status])
 }
 
 // NEW: one message inside a consultation.

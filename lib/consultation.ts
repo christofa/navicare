@@ -29,7 +29,14 @@ export function isExpired(startedAt: Date) {
 // Ends a consultation: works out the money, tells the payment layer, saves the result.
 // Returns null if someone else already ended it (so nobody is charged twice).
 export async function endConsultation(
-  c: { id: string; startedAt: Date; firstReplyAt: Date | null; paymentRef: string | null },
+  c: {
+    id: string;
+    startedAt: Date;
+    firstReplyAt: Date | null;
+    paymentRef: string | null;
+    feeKobo: number;
+    fiberAmountShannons: string | null;
+  },
   endedBy: EndedBy,
 ) {
   // Claim it first. Only ONE caller can switch "active" to "ending".
@@ -46,7 +53,21 @@ export async function endConsultation(
     endedBy,
     firstReplyAt: c.firstReplyAt ? toSeconds(c.firstReplyAt) : null,
   });
-  await payments.settle({ ref: c.paymentRef ?? "", chargedKobo: result.charged, refundedKobo: result.refunded });
+  let refundPaymentRef: string | null = null;
+  try {
+    const payment = await payments.settle({
+      ref: c.paymentRef ?? "",
+      chargedKobo: result.charged,
+      refundedKobo: result.refunded,
+      originalKobo: c.feeKobo,
+      fiberAmountShannons: c.fiberAmountShannons,
+    });
+    refundPaymentRef = payment.refundRef;
+  } catch (error) {
+    // Keep the consultation retryable if the refund could not be completed.
+    await prisma.consultation.updateMany({ where: { id: c.id, status: "ending" }, data: { status: "active" } });
+    throw error;
+  }
 
   await prisma.consultation.update({
     where: { id: c.id },
@@ -59,7 +80,8 @@ export async function endConsultation(
       doctorShareKobo: result.diagShare,
       platformShareKobo: result.navicareShare,
       settleReason: result.reason,
+      refundPaymentRef,
     },
   });
-  return result;
+  return { ...result, refundPaymentRef };
 }

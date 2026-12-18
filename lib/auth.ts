@@ -8,6 +8,14 @@ import { prisma } from "@/lib/prisma";
 const COOKIE = "navicare_session";
 const SEVEN_DAYS = 7 * 24 * 60 * 60; // seconds
 
+// Distinguishes a real session-store failure from Next.js request-time suspension.
+export class AuthDatabaseError extends Error {
+  constructor(readonly originalError: unknown) {
+    super("The authentication database could not be reached.");
+    this.name = "AuthDatabaseError";
+  }
+}
+
 // Called after a wallet proves ownership. Creates a session row and gives the browser its cookie.
 export async function startSession(userId: string) {
   const token = randomBytes(32).toString("hex"); // long random secret, impossible to guess
@@ -25,9 +33,17 @@ export async function startSession(userId: string) {
 
 // The logged-in user, or null.
 export async function getUser() {
+  // Keep this outside the database try/catch. With Cache Components, cookies()
+  // suspends prerendering until a request arrives; that signal must reach Suspense.
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const session = await prisma.session.findUnique({ where: { token }, include: { user: true } });
+
+  let session;
+  try {
+    session = await prisma.session.findUnique({ where: { token }, include: { user: true } });
+  } catch (error) {
+    throw new AuthDatabaseError(error);
+  }
   if (!session || session.expiresAt < new Date()) return null;
   return session.user;
 }

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import DashShell from "@/components/DashShell";
 import ConsultationChat from "@/components/ConsultationChat";
-import { getUser } from "@/lib/auth";
+import { AuthDatabaseError, getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { doctorNav, patientNav } from "@/lib/nav";
 import { redirect } from "next/navigation";
@@ -14,7 +14,8 @@ async function ChatContent({ searchParams }: { searchParams: Promise<{ c?: strin
   try {
     user = await getUser();
   } catch (error) {
-    console.error("Could not load the chat user's session:", error);
+    if (!(error instanceof AuthDatabaseError)) throw error;
+    console.error("Could not load the chat user's session:", error.originalError);
     return (
       <p role="alert" className="rounded-2xl bg-alert/10 p-6 text-alert">
         Chat is temporarily unavailable because the database could not be reached. Please try again in a moment.

@@ -22,6 +22,8 @@ async function main() {
     ["sha256", `TEXT NOT NULL DEFAULT ''`],
     ["ciphertext", "BLOB"],
     ["priceKobo", "INTEGER"],
+    ["status", `TEXT NOT NULL DEFAULT 'private'`],
+    ["encryptedDetails", "TEXT"],
   ];
 
   for (const [name, definition] of reportColumnsToAdd) {
@@ -72,7 +74,7 @@ async function main() {
   const purchaseTable = await client.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'MarketplacePurchase'");
   if (purchaseTable.rows.length === 0) throw new Error("Schema sync incomplete; MarketplacePurchase table is missing.");
 
-  console.log("Fiber payment schema synced to the configured database.");
+  console.log("Report and Fiber payment schema synced to the configured database.");
 }
 
 main()

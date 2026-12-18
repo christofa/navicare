@@ -9,7 +9,7 @@ export const patientNav: NavItem[] = [
 ];
 export const doctorNav: NavItem[] = [
   { href: "/diagnostician", label: "Consultations" },
-  { href: "/diagnostician/earnings", label: "Earnings" },
+  { href: "/earnings", label: "Earnings" },
   { href: "/verify", label: "Verification" },
 ];
 export const adminNav: NavItem[] = [{ href: "/approvals", label: "Doctor approvals" }];

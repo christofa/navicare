@@ -1,0 +1,3 @@
+{
+  "buildCommand": "bunx prisma7 generate && next build"
+}

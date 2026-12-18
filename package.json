@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "bunx prisma7 generate && next build",
+    "postinstall": "bunx prisma7 generate",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "bunx prisma7 generate",
